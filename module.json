@@ -1,0 +1,15 @@
+{
+  "id": "greyhawk-attack-sounds",
+  "title": "Greyhawk Attack Sounds",
+  "description": "Brief, varied weapon and spell sounds for D&D5e, with a searchable sound library and item overrides.",
+  "version": "0.2.0",
+  "url": "https://github.com/philip-niewold/greyhawk-attack-sounds",
+  "manifest": "https://github.com/philip-niewold/greyhawk-attack-sounds/releases/latest/download/module.json",
+  "download": "https://github.com/philip-niewold/greyhawk-attack-sounds/releases/download/v0.2.0/greyhawk-attack-sounds.zip",
+  "license": "LICENSE",
+  "authors": [{"name": "Philip"}],
+  "compatibility": {"minimum": "14", "verified": "14.364", "maximum": "14"},
+  "relationships": {"systems": [{"id": "dnd5e", "type": "system", "compatibility": {"minimum": "5.3.3", "maximum": "5.3.3"}}]},
+  "esmodules": ["scripts/main.js"],
+  "styles": ["styles/library.css"]
+}

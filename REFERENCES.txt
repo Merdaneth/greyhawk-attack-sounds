@@ -1,0 +1,25 @@
+Design review, 9 December 2026
+
+Ionrift Resonance (MIT)
+https://github.com/ionrift-gm/ionrift-resonance
+Relevant documented patterns: multiple sounds bound to a combat key, category
+mapping, explicit fallbacks and mute controls, separation of action and impact.
+Our first build keeps a single brief action cue; outcome choreography can follow
+once actual hit/miss data is reliably available in Philip's module setup.
+
+Automated Animations
+https://wiki.theripper93.com/free/autoanimations
+Relevant documented patterns: global automatic recognition with per-item choices,
+specific matches winning over generic matches, previews and diagnostics.
+Our matching gives system base-weapon metadata priority over a renamed item.
+Uses Foundry's native audio API; no dependency on its animation stack.
+
+Maestro (GPL-3.0; archived)
+https://github.com/death-save/maestro
+Relevant documented pattern: item tracks triggered by item use. The old module
+is a useful design reference but does not establish Foundry 14 compatibility.
+
+This review covers project documentation and repository metadata. No source code
+from these modules has been copied into this build. Code here is an independent
+implementation against Foundry 14 and D&D5e 5.3.3 contracts. The existing local
+RSReforged reference was inspected for its usage-card/merged-roll behavior.

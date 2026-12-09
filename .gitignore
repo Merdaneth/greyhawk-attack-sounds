@@ -1,0 +1,7 @@
+sounds/*.ogg
+sounds/provenance.json
+sounds/*.wav
+sounds/*.mp3
+dist/
+*.zip
+__pycache__/

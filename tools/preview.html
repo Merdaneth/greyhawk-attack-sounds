@@ -1,0 +1,29 @@
+<!doctype html><meta charset="utf-8"><title>Greyhawk Attack Sounds · Development Preview</title>
+<link rel="stylesheet" href="/styles/library.css">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111412;color:#e5e0d4;font:14px Georgia,serif}aside{background:#28342b;color:#c5d3c7;padding:12px 24px;font:12px system-ui}main{max-width:760px;margin:25px auto;background:#20251f;border:1px solid #536044;border-radius:8px}input,textarea,select,button{background:#151c16;color:#e5e0d4;border:1px solid #5b654e;border-radius:4px;padding:8px;font:13px system-ui}button{cursor:pointer}button:hover{background:#35412d}input,textarea{width:100%}footer{font-family:system-ui}#status{position:fixed;bottom:15px;right:15px;background:#374b33;padding:12px;border-radius:4px;font:13px system-ui}summary{font-family:system-ui}
+</style>
+<aside>DEVELOPMENT PREVIEW · Standalone UI and audio check. This is not a running Foundry session.</aside><main class="greyhawk-sounds"><div class="window-content"></div></main><output id="status">Ready</output>
+<script type="module">
+import {registerLibrary} from '/scripts/library.js';
+const values={poolOverrides:{},itemOverrides:{}};
+let Library;
+window.game={settings:{registerMenu:(id,key,data)=>{Library=data.type;},get:(id,key)=>values[key],set:async(id,key,value)=>{values[key]=value;}}};
+window.ui={notifications:{error:t=>document.querySelector('#status').textContent=t,info:t=>document.querySelector('#status').textContent=t}};
+window.foundry={applications:{api:{ApplicationV2:class {
+  constructor(){this.element=document.querySelector('main');}
+  _onRender(){}
+  async render(){const result=await this._renderHTML();this._replaceHTML(result,this.element.querySelector('.window-content'));this._onRender({},{});return this;}
+  async close(){}
+}}}};
+const catalog=await (await fetch('/sounds/catalog.json')).json();
+registerLibrary({pools:()=>({...catalog,...values.poolOverrides}),
+inspectPack:async()=>({total:new Set(Object.values(catalog).flatMap(pool=>pool.files)).size,installed:new Set(Object.values(catalog).flatMap(pool=>pool.files)).size,missing:[]}),
+uploadPack:async()=>{throw new Error('Uploads are available inside Foundry. This standalone preview does not upload files.');},
+playLocal:async src=>{
+  const sound=new Audio('/sounds/'+src.split('/').at(-1));sound.volume=.4;await sound.play();
+  document.querySelector('#status').textContent='Playing '+src.split('/').at(-1);
+  return {stop:()=>sound.pause()};
+}});
+await new Library().render();
+</script>

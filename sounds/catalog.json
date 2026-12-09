@@ -1,0 +1,232 @@
+{
+  "bow": {
+    "label": "Bow",
+    "files": [
+      "greyhawk-attack-sounds-audio/bow-1.ogg",
+      "greyhawk-attack-sounds-audio/bow-2.ogg",
+      "greyhawk-attack-sounds-audio/bow-3.ogg"
+    ]
+  },
+  "axe": {
+    "label": "Axe",
+    "files": [
+      "greyhawk-attack-sounds-audio/axe-1.ogg",
+      "greyhawk-attack-sounds-audio/axe-2.ogg",
+      "greyhawk-attack-sounds-audio/axe-3.ogg",
+      "greyhawk-attack-sounds-audio/axe-4.ogg",
+      "greyhawk-attack-sounds-audio/axe-5.ogg",
+      "greyhawk-attack-sounds-audio/axe-6.ogg"
+    ]
+  },
+  "rapier": {
+    "label": "Light blade / thrust",
+    "files": [
+      "greyhawk-attack-sounds-audio/rapier-1.ogg",
+      "greyhawk-attack-sounds-audio/rapier-2.ogg",
+      "greyhawk-attack-sounds-audio/rapier-3.ogg"
+    ]
+  },
+  "slash": {
+    "label": "Sword / slash",
+    "files": [
+      "greyhawk-attack-sounds-audio/slash-1.ogg",
+      "greyhawk-attack-sounds-audio/slash-2.ogg",
+      "greyhawk-attack-sounds-audio/slash-3.ogg",
+      "greyhawk-attack-sounds-audio/slash-4.ogg",
+      "greyhawk-attack-sounds-audio/slash-5.ogg",
+      "greyhawk-attack-sounds-audio/slash-6.ogg",
+      "greyhawk-attack-sounds-audio/slash-7.ogg"
+    ]
+  },
+  "staff": {
+    "label": "Blunt weapon / staff",
+    "files": [
+      "greyhawk-attack-sounds-audio/staff-1.ogg",
+      "greyhawk-attack-sounds-audio/staff-2.ogg",
+      "greyhawk-attack-sounds-audio/staff-3.ogg",
+      "greyhawk-attack-sounds-audio/staff-4.ogg"
+    ]
+  },
+  "unarmed": {
+    "label": "Unarmed strike",
+    "files": [
+      "greyhawk-attack-sounds-audio/unarmed-strike-1.ogg",
+      "greyhawk-attack-sounds-audio/unarmed-strike-2.ogg",
+      "greyhawk-attack-sounds-audio/unarmed-strike-3.ogg"
+    ]
+  },
+  "claw": {
+    "label": "Claw",
+    "files": [
+      "greyhawk-attack-sounds-audio/insect-claw-1.ogg",
+      "greyhawk-attack-sounds-audio/insect-claw-2.ogg"
+    ]
+  },
+  "bite": {
+    "label": "Bite / snap",
+    "files": [
+      "greyhawk-attack-sounds-audio/fragment-crocodile-snap.ogg"
+    ]
+  },
+  "thrown-axe": {
+    "label": "Thrown axe \u00b7 override pool",
+    "files": [
+      "greyhawk-attack-sounds-audio/axe-throw-woosh-1.ogg",
+      "greyhawk-attack-sounds-audio/axe-throw-woosh-2.ogg"
+    ]
+  },
+  "crossbow": {
+    "label": "Crossbow \u00b7 bow fallback",
+    "files": [
+      "greyhawk-attack-sounds-audio/bow-1.ogg",
+      "greyhawk-attack-sounds-audio/bow-2.ogg",
+      "greyhawk-attack-sounds-audio/bow-3.ogg"
+    ]
+  },
+  "fire-bolt": {
+    "label": "Fire Bolt / fire ray",
+    "files": [
+      "greyhawk-attack-sounds-audio/firebolt-1.ogg",
+      "greyhawk-attack-sounds-audio/firebolt-2.ogg",
+      "greyhawk-attack-sounds-audio/firebolt-3.ogg"
+    ]
+  },
+  "abjuration": {
+    "label": "Abjuration / protection",
+    "files": [
+      "greyhawk-attack-sounds-audio/abjuration-1.ogg",
+      "greyhawk-attack-sounds-audio/abjuration-2.ogg"
+    ]
+  },
+  "conjuration": {
+    "label": "Conjuration / summoning",
+    "files": [
+      "greyhawk-attack-sounds-audio/conjuration-1.ogg",
+      "greyhawk-attack-sounds-audio/conjuration-2.ogg"
+    ]
+  },
+  "divination": {
+    "label": "Divination",
+    "files": [
+      "greyhawk-attack-sounds-audio/divination-1.ogg",
+      "greyhawk-attack-sounds-audio/divination-2.ogg"
+    ]
+  },
+  "enchantment": {
+    "label": "Enchantment / psychic",
+    "files": [
+      "greyhawk-attack-sounds-audio/enchantment-1.ogg"
+    ]
+  },
+  "evocation": {
+    "label": "Evocation / force",
+    "files": [
+      "greyhawk-attack-sounds-audio/evocation-1.ogg",
+      "greyhawk-attack-sounds-audio/evocation-2.ogg",
+      "greyhawk-attack-sounds-audio/evocation-3.ogg"
+    ]
+  },
+  "illusion": {
+    "label": "Illusion",
+    "files": [
+      "greyhawk-attack-sounds-audio/illusion-1.ogg"
+    ]
+  },
+  "necromancy": {
+    "label": "Necromancy",
+    "files": [
+      "greyhawk-attack-sounds-audio/necromancy-1.ogg",
+      "greyhawk-attack-sounds-audio/necromancy-2.ogg",
+      "greyhawk-attack-sounds-audio/necromany-3.ogg"
+    ]
+  },
+  "transmutation": {
+    "label": "Transmutation",
+    "files": [
+      "greyhawk-attack-sounds-audio/transmutation-1.ogg"
+    ]
+  },
+  "eldritch-blast": {
+    "label": "Eldritch Blast",
+    "files": [
+      "greyhawk-attack-sounds-audio/eldritch-blast.ogg"
+    ]
+  },
+  "magic-missile": {
+    "label": "Magic Missile",
+    "files": [
+      "greyhawk-attack-sounds-audio/magic-missile.ogg"
+    ]
+  },
+  "fireball": {
+    "label": "Fireball / explosion",
+    "files": [
+      "greyhawk-attack-sounds-audio/fireball.ogg"
+    ]
+  },
+  "fire": {
+    "label": "Fire / breath",
+    "files": [
+      "greyhawk-attack-sounds-audio/burning-hands.ogg",
+      "greyhawk-attack-sounds-audio/flame-thrower.ogg",
+      "greyhawk-attack-sounds-audio/wall-of-fire.ogg"
+    ]
+  },
+  "cold": {
+    "label": "Cold / ice",
+    "files": [
+      "greyhawk-attack-sounds-audio/ray-of-frost.ogg",
+      "greyhawk-attack-sounds-audio/freeze-spell.ogg",
+      "greyhawk-attack-sounds-audio/ice-spell-4.ogg"
+    ]
+  },
+  "lightning": {
+    "label": "Lightning / electricity",
+    "files": [
+      "greyhawk-attack-sounds-audio/electric-spell-2.ogg",
+      "greyhawk-attack-sounds-audio/electric-spell-3.ogg",
+      "greyhawk-attack-sounds-audio/electric-spell-5.ogg",
+      "greyhawk-attack-sounds-audio/electric-spell-6.ogg",
+      "greyhawk-attack-sounds-audio/electric-spell-7.ogg",
+      "greyhawk-attack-sounds-audio/electric-spell-8.ogg"
+    ]
+  },
+  "healing": {
+    "label": "Healing / restoration",
+    "files": [
+      "greyhawk-attack-sounds-audio/cure-wounds.ogg",
+      "greyhawk-attack-sounds-audio/purification-spell.ogg"
+    ]
+  },
+  "radiant": {
+    "label": "Radiant \u00b7 purification fallback",
+    "files": [
+      "greyhawk-attack-sounds-audio/purification-spell.ogg"
+    ]
+  },
+  "thunder": {
+    "label": "Thunder \u00b7 magic impact fallback",
+    "files": [
+      "greyhawk-attack-sounds-audio/magic-spell-strike-02.ogg",
+      "greyhawk-attack-sounds-audio/magic-spell-strike-03.ogg"
+    ]
+  },
+  "acid": {
+    "label": "Acid / poison \u00b7 injection fallback",
+    "files": [
+      "greyhawk-attack-sounds-audio/18455-reptile-poison-inject-full.ogg"
+    ]
+  },
+  "toll-the-dead": {
+    "label": "Toll the Dead",
+    "files": [
+      "greyhawk-attack-sounds-audio/toll-the-dead.ogg"
+    ]
+  },
+  "laughter": {
+    "label": "Tasha's Hideous Laughter",
+    "files": [
+      "greyhawk-attack-sounds-audio/tashas-hideous-laughter.ogg"
+    ]
+  }
+}
