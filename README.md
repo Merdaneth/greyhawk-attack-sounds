@@ -18,7 +18,7 @@ correctly stay silent if the existing audio pack has no appropriate recording.
 
 The OpenRouter key lives in a separate server-side service. Stock Foundry modules
 execute in player browsers, so the module itself does not store that key. See
-[the standalone Node/PM2 service](https://github.com/philip-niewold/greyhawk-sound-classifier) for running the companion
+[the standalone Node/PM2 service](https://github.com/Merdaneth/greyhawk-sound-classifier) for running the companion
 behind your Foundry HTTPS proxy. No key is required to install or use rule matching.
 
 After deploying the service, open the Sound Library, save its separate service
@@ -61,7 +61,7 @@ In Foundry Setup, open **Add-on Modules → Install Module**, paste this Manifes
 then click Install:
 
 ```text
-https://github.com/philip-niewold/greyhawk-attack-sounds/releases/latest/download/module.json
+https://github.com/Merdaneth/greyhawk-attack-sounds/releases/latest/download/module.json
 ```
 
 Open your world and enable **Greyhawk Attack Sounds** in Module Management.
