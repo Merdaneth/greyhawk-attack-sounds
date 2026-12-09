@@ -1,0 +1,10 @@
+.git
+**/.env*
+.env*
+**/private-data
+**/__pycache__
+**/*.ogg
+**/*.wav
+**/*.mp3
+**/*.zip
+sounds/provenance.json

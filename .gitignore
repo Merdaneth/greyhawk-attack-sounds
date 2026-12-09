@@ -5,3 +5,8 @@ sounds/*.mp3
 dist/
 *.zip
 __pycache__/
+.env
+.env.*
+!.env.example
+private-data/
+service/private-data/

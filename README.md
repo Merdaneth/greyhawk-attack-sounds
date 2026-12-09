@@ -1,8 +1,59 @@
 # Greyhawk Attack Sounds
 
 Brief, varied weapon and spell sounds for Foundry VTT 14 and D&D5e 5.3.3.
-This is an early development release. Automated checks and a standalone UI
-preview have been tested; live multiplayer validation is still required.
+The 0.2.x sound engine was tested live with Foundry 14.364, D&D5e 5.3.3 and
+RSReforged 4.13.4. The 0.3.0 AI path has 15 passing automated tests and five
+passing live JEV smoke cases (cold, lightning, healing, renamed bow, quiet check).
+Their cached replay made zero extra API calls. Hosted integration and multiplayer
+validation of the new AI path are pending.
+
+## Optional AI matching (0.3.0)
+
+With **Use cached AI sound matching** enabled, new abilities, spells, attacks and
+checks are classified from their description and mechanics using JEV through
+OpenRouter's typed **Decisions API**. It chooses one of the recorded sound pools
+or **Silent**. Matching is semantic; variation among recordings remains random.
+The AI cannot create audio or invent arbitrary file paths. Unknown checks may
+correctly stay silent if the existing audio pack has no appropriate recording.
+
+The OpenRouter key lives in a separate server-side service. Stock Foundry modules
+execute in player browsers, so the module itself does not store that key. See
+[the Docker/SSH deployment guide](https://github.com/philip-niewold/greyhawk-attack-sounds/blob/codex/ai-sound-classifier/service/README.md) for running the companion
+behind your Foundry HTTPS proxy. No key is required to install or use rule matching.
+
+After deploying the service, open the Sound Library, save its separate service
+token on the active GM's browser, set the service endpoint in Game Settings, and
+enable AI matching. This explicitly enables sending action names, descriptions,
+and mechanics to OpenRouter/its model provider. Audio files, roll outcomes, target
+information and chat history are not included as separate fields. Descriptions
+may themselves contain campaign details; they are the text used for matching.
+
+- The active connected GM handles new classifications, including player actions.
+  Configure the service token on that GM's browser. With no GM online, rule
+  matching remains available, but new AI classifications do not run.
+- Successful decisions, including **Silent**, are saved in world settings under
+  a content fingerprint and reused after reloads and across copies of an item.
+  Different activities or changed action descriptions/mechanics get new keys.
+- **Recent actions** in the GM Sound Library supports **Reclassify with AI**,
+  **Save custom choice**, and **Preview choice**. Use **Refresh actions** after
+  playing new actions. Recent descriptions live on that GM browser; only hashed
+  keys and sound decisions are stored in the shared world cache.
+- Item-name/identifier overrides take priority over AI and per-action assignments.
+  Remove such an override if you want the AI assignment to apply to that item.
+- A cached choice is used without a model request. The server also persists a
+  cache, and concurrent requests for the same action share one model call.
+  Model/prompt changes do not silently replace world assignments; reclassify to
+  update a saved decision. Manual edits made during an AI request win the race.
+- A new action can take several seconds on its first use. Responses older than
+  eight seconds are saved for next time without playing a late cue. Failed AI
+  requests fall back to existing rules and have a one-minute per-action cooldown;
+  errors are not cached as successful classifications.
+- All usage-card features can now reach matching, including non-attack abilities
+  previously filtered out. Checks can be enabled/disabled independently. Damage
+  follow-ups and linked attack/check cards still do not add another sound.
+
+The service defaults to `typesafe/jev-1.14`. Its API key, model, authentication token
+and persistent storage are configured on the server, not in world settings.
 
 ## Install
 
@@ -60,10 +111,10 @@ Retain the original sound licenses. This repository does not grant audio rights.
 - Audio files are mono OGG, at most three seconds, with leading silence removed,
   normalized loudness and a short fade at the duration cap.
 
-Matching uses an explicit item override first, then named spells, damage types
+Without AI, matching uses an explicit item override first, then named spells, damage types
 and spell school. Weapon matching uses base-weapon metadata before display
 names. Unknown weapons use a slash; non-spell features are silent unless they
-use an attack activity. The library editor accepts custom relative Foundry paths
+use an attack activity or have a manual override. The library editor accepts custom relative Foundry paths
 and can silence individual items.
 
 Crossbow currently reuses bow audio; thunder uses magic impacts; radiant uses

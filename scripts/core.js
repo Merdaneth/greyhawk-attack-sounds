@@ -74,7 +74,8 @@ export function eventKind(message) {
   const flags = message.flags?.dnd5e ?? {};
   const usage = ["usage", "dnd5e.usage"].includes(message.type) || flags.messageType === "usage";
   if (usage) return "use";
-  return flags.roll?.type === "attack" ? "attack" : null;
+  if (flags.roll?.type === "attack") return "attack";
+  return ["skill", "ability", "abilityCheck", "check", "savingThrow", "save", "tool", "initiative"].includes(flags.roll?.type) ? "check" : null;
 }
 
 export function canHear(message, user) {

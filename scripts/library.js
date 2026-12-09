@@ -8,11 +8,21 @@ export function registerLibrary(api) {
     async _renderHTML() {
       const entries = Object.entries(api.pools()).sort((a,b) => a[1].label.localeCompare(b[1].label));
       const rules = game.settings.get(ID,"itemOverrides");
+      const recent=api.ai?.recent()??[];
       const el = document.createElement("div");
       el.className = "gas-library";
       el.innerHTML = `
         <header class="gas-intro"><span class="gas-eyebrow">GREYHAWK · SOUND LIBRARY</span><h2>Give every action a voice.</h2>
         <p>Brief cues for weapons and magic. Alternatives cycle before repeating. Previews play only for you.</p></header>
+        ${api.ai?`<section class="gas-pack gas-ai"><h3>AI action matching</h3>
+        <p>Enable AI matching and set its endpoint in Game Settings. The active GM sends action names, descriptions and mechanics to the classifier; cached decisions are shared with the world. Audio files stay on Foundry.</p>
+        <label>Classifier service token (this GM browser only)<input type="password" data-ai-token autocomplete="off" placeholder="${api.ai.hasToken()?"A service token is saved":"Paste the service token, not the OpenRouter key"}"></label>
+        <div class="gas-buttons"><button type="button" data-ai-token-save>Save service token</button><button type="button" data-ai-token-clear>Forget service token</button><button type="button" data-ai-refresh>Refresh actions</button></div>
+        <p>Recent actions appear after their first use with AI enabled. Changing a description creates a new classification. Reclassify replaces a cached choice; manual item-name overrides below always take priority.</p>
+        <label>Action<select data-ai-action aria-label="AI action">${recent.length?recent.map(([key,descriptor])=>`<option value="${escape(key)}">${escape(descriptor.name)}${descriptor.activity?` · ${escape(descriptor.activity)}`:""} (${escape(descriptor.activityType||descriptor.itemType)})</option>`).join(""):"<option value=''>Use an action to see it here</option>"}</select></label>
+        <output data-ai-result role="status" aria-live="polite"></output>
+        <label>Sound assignment<select data-ai-pool aria-label="AI sound assignment"><option value="silent">Silent</option>${entries.map(([key,pool])=>`<option value="${escape(key)}">${escape(pool.label)}</option>`).join("")}</select></label>
+        <div class="gas-buttons"><button type="button" data-ai-customize>Save custom choice</button><button type="button" data-ai-reclassify>Reclassify with AI</button><button type="button" data-ai-preview>Preview choice</button></div></section>`:""}
         <section class="gas-pack"><h3>Private sound pack</h3><p>Extract your private pack ZIP, then select all its OGG files. Audio is uploaded to this Foundry server and kept outside the module folder so updates preserve it. Existing files are skipped.</p>
         <div class="gas-buttons"><button type="button" data-upload-pack>Upload private sound pack</button><button type="button" data-check-pack>Check installed sounds</button></div>
         <input type="file" multiple accept=".ogg,audio/ogg" data-pack-files hidden aria-label="Private sound pack OGG files"><output data-pack-status role="status" aria-live="polite">Audio is supplied separately from the public GitHub module.</output></section>
@@ -33,6 +43,15 @@ export function registerLibrary(api) {
       this.renderAbort?.abort();
       this.renderAbort = new AbortController();
       const root = this.element;
+      const showAssignment=()=>{
+        const key=root.querySelector('[data-ai-action]')?.value;
+        const record=api.ai?.records()[key];
+        if(!api.ai)return;
+        root.querySelector('[data-ai-result]').textContent=record?`${api.pools()[record.pool]?.label??record.pool} · ${record.source}${Number.isFinite(record.confidence)?` · ${Math.round(record.confidence*100)}% confidence`:""}${record.model?` · ${record.model}`:""}`:"Not yet classified. Use Reclassify to try again.";
+        root.querySelector('[data-ai-pool]').value=record?.pool??'silent';
+      };
+      root.querySelector('[data-ai-action]')?.addEventListener('change',showAssignment);
+      showAssignment();
       const packStatus = root.querySelector("[data-pack-status]");
       const packInput = root.querySelector("[data-pack-files]");
       packInput.addEventListener("change", async () => {
@@ -54,6 +73,19 @@ export function registerLibrary(api) {
         const button = event.target.closest("button");
         if (!button) return;
         try {
+          if(button.hasAttribute('data-ai-refresh'))this.render({force:true});
+          if(button.hasAttribute('data-ai-token-save')){api.ai.saveToken(root.querySelector('[data-ai-token]').value);root.querySelector('[data-ai-token]').value='';ui.notifications.info('Classifier service token saved on this browser.');}
+          if(button.hasAttribute('data-ai-token-clear')){api.ai.saveToken('');root.querySelector('[data-ai-token]').value='';ui.notifications.info('Classifier service token forgotten.');}
+          if(button.hasAttribute('data-ai-customize')){await api.ai.customize(root.querySelector('[data-ai-action]').value,root.querySelector('[data-ai-pool]').value);showAssignment();}
+          if(button.hasAttribute('data-ai-reclassify')){
+            button.disabled=true;
+            try{await api.ai.reclassify(root.querySelector('[data-ai-action]').value);showAssignment();}finally{button.disabled=false;}
+          }
+          if(button.hasAttribute('data-ai-preview')){
+            const pool=root.querySelector('[data-ai-pool]').value;
+            if(pool==='silent')ui.notifications.info('This action is intentionally silent.');
+            else{await this.previewSound?.stop();this.previewSound=await api.playLocal(api.pools()[pool].files[0]);}
+          }
           if (button.hasAttribute("data-upload-pack")) packInput.click();
           if (button.hasAttribute("data-check-pack")) {
             const result = await api.inspectPack();
