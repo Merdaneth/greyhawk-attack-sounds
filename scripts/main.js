@@ -1,13 +1,28 @@
 import {ID, normalize, classify, ShuffleBags, eventKind, canHear, safePath} from "./core.js";
 import {registerLibrary} from "./library.js";
 import {inspectPack, uploadPack} from "./audio-pack.js";
+import {ClassificationManager, describeAction, requestClassification} from "./classifier.js";
 
 const bags = new ShuffleBags();
 let catalog = {};
 let ready = false;
 const heard = new Set();
+const processed = new Set();
+let classifier;
 const setting = key => game.settings.get(ID, key);
 export const pools = () => ({...catalog, ...setting("poolOverrides")});
+const tokenKey=()=>`${ID}:classifier-token:${game.world?.id ?? "world"}`;
+const activeGM=()=>Array.from(game.users ?? []).filter(user=>user.active&&user.isGM).sort((a,b)=>a.id.localeCompare(b.id))[0];
+const ownsClassifier=()=>game.user.isGM&&activeGM()?.id===game.user.id;
+
+function assignCue(message,pool,update=false) {
+  const entry=pools()[pool];
+  const src=entry&&bags.next(pool,entry.files.filter(safePath));
+  if(!src)return update ? {[`flags.${ID}.pending`]:null} : null;
+  const changes={[`flags.${ID}.cue`]:{pool,src,nonce:foundry.utils.randomID(),at:Date.now()}};
+  if(update)changes[`flags.${ID}.pending`]=null;else message.updateSource(changes);
+  console.debug(`${ID} | Selected ${pool}: ${src}`);return changes;
+}
 
 function resolve(message) {
   let activity, item;
@@ -27,22 +42,47 @@ function resolve(message) {
 export function prepareCue(message, options = {}) {
   // Damage messages and duplicated cards can inherit the parent's flags.
   if (message.flags?.[ID]?.cue) message.updateSource({[`flags.${ID}.cue`]:null});
+  if (message.flags?.[ID]?.pending) message.updateSource({[`flags.${ID}.pending`]:null});
+  if (message.flags?.[ID]?.handled) message.updateSource({[`flags.${ID}.handled`]:false});
   if (!ready || !setting("enabled") || options.isImport || options.keepId) return;
   const kind = eventKind(message);
   if (!kind) return;
   const originId = message.flags?.dnd5e?.originatingMessage;
   // Usage cards already play once, even when RSR subsequently merges its rolls.
-  if (kind === "attack" && originId && game.messages.get(originId)?.flags?.[ID]?.cue) return;
+  if (originId && (game.messages.get(originId)?.flags?.[ID]?.cue || game.messages.get(originId)?.flags?.[ID]?.pending || game.messages.get(originId)?.flags?.[ID]?.handled)) return;
   const {item, activity} = resolve(message);
-  if (kind === "use" && item?.type !== "spell" && activity?.type !== "attack") return;
+  if(kind==="check"&&!setting("classifyChecks"))return;
+  message.updateSource({[`flags.${ID}.handled`]:true});
+  // preCreate hooks cannot await a network request. The active GM handles cold
+  // classifications after creation, then persists a cue for all visible recipients.
+  if(setting("aiEnabled")&&activeGM()) {
+    message.updateSource({[`flags.${ID}.pending`]:{at:Date.now()}});return;
+  }
   const pool = classify(item, activity, setting("itemOverrides"));
-  const entry = pools()[pool];
-  const src = entry && bags.next(pool, entry.files.filter(safePath));
-  if (!src) return;
-  // Selection is stored on the originating message: every recipient gets the same take.
-  // Ignore any copied old cue and replace it for a fresh use.
-  message.updateSource({[`flags.${ID}.cue`]: {pool, src, nonce:foundry.utils.randomID(), at:Date.now()}});
-  console.debug(`${ID} | Selected ${pool}: ${src}`);
+  assignCue(message,pool);
+}
+
+export async function classifyCreatedMessage(message) {
+  const pending=message.flags?.[ID]?.pending;
+  if(!ready||!setting("enabled")||!setting("aiEnabled")||!ownsClassifier()||!pending||!eventKind(message)||!canHear(message,game.user)||Math.abs(Date.now()-pending.at)>20000||processed.has(message.id))return;
+  processed.add(message.id);if(processed.size>2000)processed.delete(processed.values().next().value);
+  const {item,activity}=resolve(message);
+  const descriptor=describeAction(item,activity,message);
+  let pool;
+  const overrides=setting("itemOverrides");
+  const identifier=normalize(item?.system?.identifier),name=normalize(item?.name||descriptor.name);
+  const manual=Object.hasOwn(overrides,identifier)?overrides[identifier]:Object.hasOwn(overrides,name)?overrides[name]:undefined;
+  try {
+    if(manual!==undefined) {await classifier.remember(descriptor);pool=manual;}
+    else pool=(await classifier.choose(descriptor)).pool;
+  }catch(error){
+    console.warn(`${ID} | AI matching unavailable: ${error.message}`);
+    pool=classify(item,activity,overrides);
+  }
+  // Remember slow responses for the next use without playing an old action late.
+  if(!setting("enabled")||!setting("aiEnabled")||!ownsClassifier())return;
+  const changes=Date.now()-pending.at<=8000?assignCue(message,pool,true):{[`flags.${ID}.pending`]:null};
+  await message.update(changes);
 }
 
 export function receiveCue(message) {
@@ -74,8 +114,18 @@ Hooks.once("init", () => {
   register("volume", "Sound volume", Number, 0.55, "world", {range:{min:0,max:1,step:0.05}, hint:"Multiplied by each listener's personal volume and Foundry's Interface volume."});
   register("muted", "Mute attack sounds on this browser", Boolean, false, "client");
   register("personalVolume", "Personal attack sound volume", Number, 1, "client", {range:{min:0,max:1,step:0.05}});
-  for (const key of ["poolOverrides", "itemOverrides"]) game.settings.register(ID,key,{scope:"world",config:false,type:Object,default:{}});
-  registerLibrary({pools, playLocal, inspectPack:()=>inspectPack(catalog), uploadPack:(files,progress)=>uploadPack(files,catalog,progress), classify:(item, activity) => classify(item, activity, setting("itemOverrides"))});
+  register("aiEnabled","Use cached AI sound matching",Boolean,false,"world",{hint:"Requires the private classifier service. Sends action names, descriptions and mechanics to OpenRouter through the active GM. Manual overrides take priority."});
+  register("classifyChecks","Include ability, skill, tool and saving-throw checks",Boolean,true,"world",{hint:"The AI may intentionally choose Silent when the library has no suitable sound."});
+  register("classifierEndpoint","Classifier service URL",String,"/sound-classifier/classify");
+  for (const key of ["poolOverrides", "itemOverrides", "classifications"]) game.settings.register(ID,key,{scope:"world",config:false,type:Object,default:{}});
+  registerLibrary({pools, playLocal, inspectPack:()=>inspectPack(catalog), uploadPack:(files,progress)=>uploadPack(files,catalog,progress),
+    ai:{recent:()=>classifier?[...classifier.recent.entries()].reverse():[],records:()=>setting("classifications"),
+      customize:(key,pool)=>classifier.customize(key,pool),reclassify:async key=>{
+        const descriptor=classifier.recent.get(key);if(!descriptor)throw new Error("Use this action once to make its description available.");
+        return classifier.choose(descriptor,{force:true});
+      },saveToken:value=>{if(!game.user.isGM)throw new Error("GM only");if(value.trim())localStorage.setItem(tokenKey(),value.trim());else localStorage.removeItem(tokenKey());},
+      hasToken:()=>game.user.isGM&&!!localStorage.getItem(tokenKey())},
+    classify:(item, activity) => classify(item, activity, setting("itemOverrides"))});
 });
 
 Hooks.once("ready", async () => {
@@ -83,6 +133,13 @@ Hooks.once("ready", async () => {
     const response = await fetch(`modules/${ID}/sounds/catalog.json`);
     if (!response.ok) throw new Error(`Sound catalog: HTTP ${response.status}`);
     catalog = await response.json();
+    classifier=new ClassificationManager({readCache:()=>setting("classifications"),writeCache:value=>game.settings.set(ID,"classifications",value),pools,
+      request:(descriptor,options)=>requestClassification(setting("classifierEndpoint"),localStorage.getItem(tokenKey()),descriptor,options)});
+    if(game.user.isGM) {
+      const recentKey=`${ID}:recent:${game.world?.id ?? "world"}`;
+      try {for(const [key,value] of JSON.parse(localStorage.getItem(recentKey)||"[]").slice(-200))classifier.recent.set(key,value);}catch{}
+      classifier.onSeen=recent=>{try{localStorage.setItem(recentKey,JSON.stringify([...recent.entries()]));}catch{}};
+    }
     ready = true;
     const api = {pools, preview: async pool => {
       const entry = pools()[pool];
@@ -101,4 +158,10 @@ Hooks.once("ready", async () => {
 Hooks.on("preCreateChatMessage", (message, data, options) => {
   try { prepareCue(message, options); } catch (error) { console.warn(`${ID} | Cue selection failed`, error); }
 });
-Hooks.on("createChatMessage", message => receiveCue(message));
+Hooks.on("createChatMessage", message => {
+  receiveCue(message);
+  void classifyCreatedMessage(message).catch(error=>console.warn(`${ID} | Could not persist AI cue: ${error.message}`));
+});
+Hooks.on("updateChatMessage", (message,changes) => {
+  if(changes.flags?.[ID]?.cue || Object.hasOwn(changes,`flags.${ID}.cue`))receiveCue(message);
+});
