@@ -18,7 +18,7 @@ correctly stay silent if the existing audio pack has no appropriate recording.
 
 The OpenRouter key lives in a separate server-side service. Stock Foundry modules
 execute in player browsers, so the module itself does not store that key. See
-[the Docker/SSH deployment guide](https://github.com/philip-niewold/greyhawk-attack-sounds/blob/codex/ai-sound-classifier/service/README.md) for running the companion
+[the standalone Node/PM2 service](https://github.com/philip-niewold/greyhawk-sound-classifier) for running the companion
 behind your Foundry HTTPS proxy. No key is required to install or use rule matching.
 
 After deploying the service, open the Sound Library, save its separate service
