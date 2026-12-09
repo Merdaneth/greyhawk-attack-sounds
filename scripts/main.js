@@ -42,6 +42,7 @@ export function prepareCue(message, options = {}) {
   // Selection is stored on the originating message: every recipient gets the same take.
   // Ignore any copied old cue and replace it for a fresh use.
   message.updateSource({[`flags.${ID}.cue`]: {pool, src, nonce:foundry.utils.randomID(), at:Date.now()}});
+  console.debug(`${ID} | Selected ${pool}: ${src}`);
 }
 
 export function receiveCue(message) {
@@ -60,6 +61,10 @@ export function receiveCue(message) {
 export async function playLocal(src) {
   if (!safePath(src)) throw new Error("Choose a relative Foundry audio path.");
   const sound = await foundry.audio.AudioHelper.play({src, volume:setting("volume") * setting("personalVolume"), loop:false, autoplay:true, channel:"interface"}, false);
+  if (!sound) throw new Error(`Foundry did not create an audio source for ${src}`);
+  await sound.load();
+  if (sound.failed) throw new Error(`Unable to load audio: ${src}`);
+  console.debug(`${ID} | Audio ${src}: loaded=${sound.loaded}, playing=${sound.playing}`);
   return sound;
 }
 

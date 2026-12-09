@@ -67,6 +67,7 @@ export function registerLibrary(api) {
             const index = count[button.dataset.preview] ?? 0;
             if (!entry.files.length) throw new Error("This pool has no sound files.");
             this.previewSound = await api.playLocal(entry.files[index % entry.files.length]);
+            packStatus.textContent = `Preview: ${entry.label} · ${entry.files[index % entry.files.length].split("/").at(-1)}`;
             count[button.dataset.preview] = index + 1;
           }
           if (button.dataset.save) {

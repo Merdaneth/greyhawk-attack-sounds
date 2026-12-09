@@ -6,7 +6,7 @@ import {ID} from "../scripts/core.js";
 const hooks = new Map(), values=new Map(), played=[], messages=new Map();
 globalThis.Hooks = {once:(name,fn)=>hooks.set(name,fn),on:(name,fn)=>hooks.set(name,fn)};
 globalThis.game = {settings:{register:(id,key,data)=>values.set(key,data.default),registerMenu:()=>{},get:(id,key)=>values.get(key)},user:{id:"p",isGM:false},actors:new Map(),messages,modules:new Map([[ID,{}]])};
-globalThis.foundry = {utils:{randomID:()=>String(Math.random())},applications:{api:{ApplicationV2:class{}}},audio:{AudioHelper:{play:async (data,broadcast)=>{played.push({data,broadcast});return {};}}}};
+globalThis.foundry = {utils:{randomID:()=>String(Math.random())},applications:{api:{ApplicationV2:class{}}},audio:{AudioHelper:{play:async (data,broadcast)=>{played.push({data,broadcast});return {load:async()=>{},loaded:true,playing:true};}}}};
 globalThis.ui = {notifications:{error:message=>{throw new Error(message);}}};
 const catalog=JSON.parse(await readFile(new URL("../sounds/catalog.json",import.meta.url)));
 globalThis.fetch=async ()=>({ok:true,json:async()=>catalog});
